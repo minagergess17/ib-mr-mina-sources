@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تصنيف المصادر | Individuals & Societies IB</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --ink:      #0f1923;
+    --paper:    #f7f4ef;
+    --cream:    #ede9e2;
+    --teal:     #1a6b72;
+    --teal-lt:  #e3f2f3;
+    --amber:    #c97c2f;
+    --amber-lt: #fdf0e0;
+    --red:      #c0392b;
+    --red-lt:   #fdecea;
+    --green:    #1e7a4a;
+    --green-lt: #e8f7ef;
+    --muted:    #6b7280;
+    --border:   #ddd8d0;
+    --shadow:   0 2px 12px rgba(15,25,35,0.10);
+    --radius:   10px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 16px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--teal);
+  }
+  .header-brand { display: flex; align-items: center; gap: 12px; }
+  .header-brand .logo-badge {
+    background: var(--teal);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .header-brand h1 { font-size: 18px; font-weight: 700; }
+  .header-brand p { font-size: 12px; color: #aab4bf; font-weight: 300; }
+  .header-nav button {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: var(--paper);
+    padding: 7px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    transition: all .2s;
+    margin-right: 8px;
+  }
+  .header-nav button:hover { background: rgba(255,255,255,0.1); }
+  .header-nav button.active { background: var(--teal); border-color: var(--teal); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── LANDING / INFO ENTRY ── */
+  #screen-login {
+    max-width: 520px;
+    margin: 80px auto;
+    padding: 0 20px;
+  }
+  .login-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 48px 40px;
+    text-align: center;
+    border-top: 4px solid var(--teal);
+  }
+  .login-card .ib-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--teal-lt);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 32px;
+  }
+  .login-card h2 { font-size: 24px; font-weight: 900; color: var(--ink); margin-bottom: 6px; }
+  .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 32px; line-height: 1.7; }
+  .form-group { margin-bottom: 18px; text-align: right; }
+  .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    background: var(--paper);
+    transition: border-color .2s;
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--teal);
+    background: #fff;
+  }
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    margin-top: 8px;
+  }
+  .btn-primary:hover { background: #155a60; transform: translateY(-1px); }
+  .teacher-link { margin-top: 20px; font-size: 13px; color: var(--muted); }
+  .teacher-link a { color: var(--amber); cursor: pointer; text-decoration: none; font-weight: 600; }
+  .teacher-link a:hover { text-decoration: underline; }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  .quiz-header {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px 28px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+  .student-info h3 { font-size: 16px; font-weight: 700; }
+  .student-info p { font-size: 13px; color: var(--muted); }
+  .progress-info { text-align: left; }
+  .progress-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar-wrap { width: 200px; height: 8px; background: var(--cream); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--teal); border-radius: 4px; transition: width .4s ease; }
+  .progress-count { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: left; }
+
+  .source-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    transition: border-color .2s;
+  }
+  .source-card.answered-correct { border-color: var(--green); }
+  .source-card.answered-wrong   { border-color: var(--red); }
+
+  .source-card-head {
+    padding: 16px 24px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .source-num {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--teal);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .source-type-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+  }
+  .tag-website  { background: #e0f0ff; color: #1565c0; }
+  .tag-book     { background: #f0e6ff; color: #6a1b9a; }
+  .tag-journal  { background: #e6f4ea; color: #1b5e20; }
+  .tag-document { background: #fff3e0; color: #e65100; }
+  .tag-thesis   { background: #fce4ec; color: #880e4f; }
+  .tag-report   { background: #e8eaf6; color: #1a237e; }
+  .tag-archive  { background: #efebe9; color: #3e2723; }
+
+  .source-card-body { padding: 20px 24px; }
+  .source-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--ink); line-height: 1.5; }
+  .source-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.8; }
+  .source-detail {
+    background: var(--paper);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.8;
+    margin-bottom: 16px;
+    border-right: 3px solid var(--teal);
+  }
+
+  .classify-btns { display: flex; gap: 12px; }
+  .btn-classify {
+    flex: 1;
+    padding: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-classify.reliable  { color: var(--green); }
+  .btn-classify.reliable:hover, .btn-classify.reliable.selected {
+    background: var(--green-lt); border-color: var(--green); transform: none;
+  }
+  .btn-classify.unreliable { color: var(--red); }
+  .btn-classify.unreliable:hover, .btn-classify.unreliable.selected {
+    background: var(--red-lt); border-color: var(--red); transform: none;
+  }
+  .btn-classify:disabled { opacity: .6; cursor: default; }
+
+  .answer-feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+    display: none;
+  }
+  .answer-feedback.correct { background: var(--green-lt); color: var(--green); border-right: 3px solid var(--green); }
+  .answer-feedback.wrong   { background: var(--red-lt);   color: var(--red);   border-right: 3px solid var(--red); }
+  .answer-feedback.show    { display: block; }
+
+  /* ── RESULTS SCREEN ── */
+  #screen-results { max-width: 700px; margin: 0 auto; padding: 40px 20px 80px; }
+  .results-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 48px 40px;
+    text-align: center;
+    border-top: 4px solid var(--teal);
+  }
+  .score-ring {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: conic-gradient(var(--teal) 0%, var(--cream) 0%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-ring::before {
+    content: '';
+    width: 110px; height: 110px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+  }
+  .score-inner {
+    position: relative;
+    z-index: 1;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--teal);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .results-card h2 { font-size: 22px; font-weight: 900; margin-bottom: 8px; }
+  .results-card p.sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
+  .results-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 28px;
+    justify-content: center;
+  }
+  .stat-box {
+    flex: 1;
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--paper);
+    max-width: 150px;
+  }
+  .stat-box .num { font-size: 28px; font-weight: 900; font-family: 'IBM Plex Mono', monospace; }
+  .stat-box .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-box.green .num { color: var(--green); }
+  .stat-box.red   .num { color: var(--red); }
+  .stat-box.amber .num { color: var(--amber); }
+  .result-msg { 
+    padding: 14px 20px; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    font-weight: 600;
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+  .result-msg.excellent { background: var(--green-lt); color: var(--green); }
+  .result-msg.good      { background: var(--amber-lt); color: var(--amber); }
+  .result-msg.needs-work{ background: var(--red-lt);   color: var(--red); }
+
+  /* ── TEACHER DASHBOARD ── */
+  #screen-teacher { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+  .teacher-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .teacher-topbar h2 { font-size: 22px; font-weight: 900; }
+  .teacher-topbar p  { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .btn-export {
+    padding: 10px 22px;
+    background: var(--teal);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .2s;
+  }
+  .btn-export:hover { background: #155a60; }
+  .btn-danger {
+    padding: 10px 22px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+    margin-right: 10px;
+  }
+  .btn-danger:hover { background: #a93226; }
+
+  .summary-strip {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .summary-tile {
+    flex: 1;
+    min-width: 140px;
+    background: #fff;
+    border-radius: 10px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--teal);
+  }
+  .summary-tile .big { font-size: 30px; font-weight: 900; font-family: 'IBM Plex Mono', monospace; color: var(--teal); }
+  .summary-tile .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .teacher-table-wrap {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-toolbar {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .table-toolbar input {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    background: var(--paper);
+  }
+  .table-toolbar input:focus { outline: none; border-color: var(--teal); }
+  .table-toolbar select {
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    background: var(--paper);
+    cursor: pointer;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--paper); }
+  thead th {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: right;
+    letter-spacing: .4px;
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--paper); }
+  tbody td {
+    padding: 12px 16px;
+    font-size: 14px;
+    text-align: right;
+  }
+  .grade-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .grade-a { background: var(--green-lt); color: var(--green); }
+  .grade-b { background: var(--amber-lt); color: var(--amber); }
+  .grade-c { background: var(--red-lt);   color: var(--red); }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── TEACHER LOGIN ── */
+  #screen-teacher-login { max-width: 440px; margin: 80px auto; padding: 0 20px; }
+  .teacher-login-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 48px 40px;
+    text-align: center;
+    border-top: 4px solid var(--amber);
+  }
+  .teacher-login-card .ib-icon {
+    width: 64px; height: 64px;
+    background: var(--amber-lt);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 28px;
+  }
+  .teacher-login-card h2 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .teacher-login-card p  { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+  .error-msg {
+    background: var(--red-lt);
+    color: var(--red);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .error-msg.show { display: block; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform .3s ease;
+    white-space: nowrap;
+    border-right: 3px solid var(--teal);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── UTIL ── */
+  .mt-16 { margin-top: 16px; }
+  .text-center { text-align: center; }
+  
+  @media (max-width: 600px) {
+    header { padding: 14px 16px; }
+    header h1 { font-size: 15px; }
+    .quiz-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .progress-bar-wrap { width: 100%; }
+    .classify-btns { flex-direction: column; }
+    .results-stats { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div>
+      <div class="logo-badge">IB · MYP / DP</div>
+      <h1>تصنيف المصادر — Individuals & Societies</h1>
+    </div>
+  </div>
+  <div class="header-nav" id="headerNav"></div>
+</header>
+
+<!-- SCREEN: Student Login -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="ib-icon">📚</div>
+    <h2>تدريب تصنيف المصادر</h2>
+    <p>ستُعرض عليك <strong>30 مصدراً</strong> متنوعاً. صنّف كل مصدر إلى <strong>موثوق</strong> أو <strong>غير موثوق</strong>.<br>ستُرسل نتائجك تلقائياً إلى معلمك عند الانتهاء.</p>
+    <div class="form-group">
+      <label>الاسم الكامل</label>
+      <input type="text" id="studentName" placeholder="اكتب اسمك كاملاً..." />
+    </div>
+    <div class="form-group">
+      <label>الصف الدراسي</label>
+      <select id="studentGrade">
+        <option value="">— اختر الصف —</option>
+        <option>الصف السادس — Grade 6</option>
+        <option>الصف السابع — Grade 7</option>
+        <option>الصف الثامن — Grade 8</option>
+        <option>الصف التاسع — Grade 9</option>
+        <option>الصف العاشر — Grade 10</option>
+        <option>الصف الحادي عشر — Grade 11</option>
+        <option>الصف الثاني عشر — Grade 12</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">▶ ابدأ التدريب</button>
+    <p class="teacher-link">أنت معلم؟ <a onclick="showTeacherLogin()">الدخول للوحة المعلم</a></p>
+  </div>
+</div>
+
+<!-- SCREEN: Teacher Login -->
+<div id="screen-teacher-login" class="screen">
+  <div class="teacher-login-card">
+    <div class="ib-icon">🔒</div>
+    <h2>لوحة المعلم</h2>
+    <p>هذه المنطقة مخصصة للمعلمين فقط</p>
+    <div class="error-msg" id="loginError">كلمة المرور غير صحيحة</div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="teacherPassword" placeholder="أدخل كلمة مرور المعلم..." onkeydown="if(event.key==='Enter') teacherLogin()" />
+    </div>
+    <button class="btn-primary" style="background:var(--amber)" onclick="teacherLogin()">🔓 دخول</button>
+    <p class="teacher-link mt-16"><a onclick="showScreen('screen-login')">← العودة</a></p>
+  </div>
+</div>
+
+<!-- SCREEN: Quiz -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="student-info">
+      <h3 id="quizStudentName">—</h3>
+      <p id="quizStudentGrade">—</p>
+    </div>
+    <div class="progress-info">
+      <div class="progress-label">التقدم في التدريب</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-count" id="progressCount">0 / 30</div>
+    </div>
+  </div>
+  <div id="sourcesContainer"></div>
+  <div style="text-align:center; margin-top:32px;">
+    <button class="btn-primary" style="max-width:320px; display:none;" id="submitBtn" onclick="submitQuiz()">
+      ✅ إرسال النتائج إلى المعلم
+    </button>
+  </div>
+</div>
+
+<!-- SCREEN: Results -->
+<div id="screen-results" class="screen">
+  <div class="results-card">
+    <div class="score-ring" id="scoreRing">
+      <div class="score-inner" id="scorePercent">0%</div>
+    </div>
+    <h2 id="resultsName">أحسنت!</h2>
+    <p class="sub" id="resultsGrade">—</p>
+    <div class="results-stats">
+      <div class="stat-box green">
+        <div class="num" id="resCorrect">0</div>
+        <div class="lbl">إجابة صحيحة</div>
+      </div>
+      <div class="stat-box red">
+        <div class="num" id="resWrong">0</div>
+        <div class="lbl">إجابة خاطئة</div>
+      </div>
+      <div class="stat-box amber">
+        <div class="num">30</div>
+        <div class="lbl">إجمالي المصادر</div>
+      </div>
+    </div>
+    <div class="result-msg" id="resultMsg">—</div>
+    <p style="font-size:13px; color:var(--muted);">تم إرسال نتائجك تلقائياً إلى معلمك ✓</p>
+  </div>
+</div>
+
+<!-- SCREEN: Teacher Dashboard -->
+<div id="screen-teacher" class="screen">
+  <div class="teacher-topbar">
+    <div>
+      <h2>📊 لوحة أداء الطلاب</h2>
+      <p>جميع محاولات الطلاب مرتبة حسب وقت الإرسال</p>
+    </div>
+    <div style="display:flex;align-items:center;">
+      <button class="btn-danger" onclick="clearAllData()">🗑 حذف الكل</button>
+      <button class="btn-export" onclick="exportExcel()">⬇ تصدير Excel</button>
+    </div>
+  </div>
+
+  <div class="summary-strip" id="summaryStrip">
+    <div class="summary-tile"><div class="big" id="sumStudents">0</div><div class="lbl">إجمالي الطلاب</div></div>
+    <div class="summary-tile"><div class="big" id="sumAvg">—</div><div class="lbl">متوسط الدرجات</div></div>
+    <div class="summary-tile"><div class="big" id="sumHigh">—</div><div class="lbl">أعلى درجة</div></div>
+    <div class="summary-tile"><div class="big" id="sumLow">—</div><div class="lbl">أدنى درجة</div></div>
+  </div>
+
+  <div class="teacher-table-wrap">
+    <div class="table-toolbar">
+      <input type="text" id="searchInput" placeholder="🔍 بحث باسم الطالب..." oninput="renderTable()" />
+      <select id="gradeFilter" onchange="renderTable()">
+        <option value="">كل الصفوف</option>
+        <option>الصف السادس — Grade 6</option>
+        <option>الصف السابع — Grade 7</option>
+        <option>الصف الثامن — Grade 8</option>
+        <option>الصف التاسع — Grade 9</option>
+        <option>الصف العاشر — Grade 10</option>
+        <option>الصف الحادي عشر — Grade 11</option>
+        <option>الصف الثاني عشر — Grade 12</option>
+      </select>
+    </div>
+    <div id="tableContainer"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// SOURCES DATABASE — 30 varied IB I&S sources
+// ══════════════════════════════════════════════
+const SOURCES = [
+  {
+    id: 1,
+    title: "موقع Wikipedia — مقالة: الحرب الباردة",
+    type: "website", typeLabel: "موقع إلكتروني",
+    meta: "Wikipedia.org | مقالة حرة التحرير | متاح للجمهور",
+    detail: "موسوعة إلكترونية مفتوحة المصدر يستطيع أي شخص تحريرها ومراجعتها. تحتوي المقالة على مراجع لكن المحتوى قد يتغير في أي وقت.",
+    reliable: false,
+    explanation: "❌ ويكيبيديا موقع مفتوح التحرير لا يُعدّ مصدراً أكاديمياً موثوقاً؛ يمكن لأي شخص تعديل المحتوى. تُستخدم كنقطة بداية فقط وليس كمرجع."
+  },
+  {
+    id: 2,
+    title: "تقرير التنمية البشرية 2023 — برنامج الأمم المتحدة الإنمائي",
+    type: "report", typeLabel: "تقرير دولي",
+    meta: "UNDP | 2023 | مراجعة أكاديمية",
+    detail: "تقرير سنوي صادر عن برنامج الأمم المتحدة الإنمائي يرصد مؤشرات التنمية البشرية في 193 دولة بمنهجية إحصائية دقيقة.",
+    reliable: true,
+    explanation: "✅ مصدر دولي رسمي صادر عن منظمة أممية معتمدة بمنهجية واضحة وبيانات قابلة للتحقق، يُعدّ من أكثر المراجع موثوقية في مجال التنمية."
+  },
+  {
+    id: 3,
+    title: "مدونة شخصية: رأيي في السياسة الخارجية الأمريكية",
+    type: "website", typeLabel: "مدونة شخصية",
+    meta: "blogspot.com | كاتب مجهول | 2022",
+    detail: "مدونة شخصية يكتب فيها صاحبها آراءه الشخصية حول السياسة الدولية دون ذكر مؤهلاته أو مراجعه.",
+    reliable: false,
+    explanation: "❌ المدونات الشخصية مصادر رأيية غير مراجعة أكاديمياً. الكاتب مجهول المؤهلات ولا توجد قائمة مراجع."
+  },
+  {
+    id: 4,
+    title: "كتاب: Guns, Germs, and Steel — Jared Diamond",
+    type: "book", typeLabel: "كتاب أكاديمي",
+    meta: "W.W. Norton & Company | 1997 | حائز جائزة بوليتزر",
+    detail: "كتاب أكاديمي رفيع المستوى يتناول تطور المجتمعات البشرية على مدار الآلاف من السنين، مع توثيق مكثف للمصادر.",
+    reliable: true,
+    explanation: "✅ كتاب أكاديمي موثق صادر عن ناشر رصين، حاز جائزة بوليتزر، مع توثيق واسع للمراجع والأبحاث."
+  },
+  {
+    id: 5,
+    title: "موقع معلومات صحية: 10 أطعمة تشفي السرطان!",
+    type: "website", typeLabel: "موقع صحي مشبوه",
+    meta: "healthtips247.com | بدون مؤلف | 2023",
+    detail: "موقع يدّعي تقديم نصائح صحية بعناوين مثيرة، دون ذكر أسماء الأطباء أو المراجع العلمية.",
+    reliable: false,
+    explanation: "❌ ادعاءات صحية مبالغ فيها، غياب الكاتب والمراجع، وعنوان تحريضي. من علامات المعلومات المضللة."
+  },
+  {
+    id: 6,
+    title: "رسالة دكتوراه: أثر التغير المناخي على الهجرة في جنوب آسيا",
+    type: "thesis", typeLabel: "رسالة دكتوراه",
+    meta: "جامعة هارفارد | 2021 | قسم علم الاجتماع",
+    detail: "رسالة دكتوراه مُجازة من لجنة مناقشة علمية في جامعة هارفارد، تعتمد على بيانات ميدانية من ست دول.",
+    reliable: true,
+    explanation: "✅ رسائل الدكتوراه المُجازة من جامعات مرموقة تخضع لمراجعة أكاديمية صارمة وتُعدّ من المصادر الأولية الموثوقة."
+  },
+  {
+    id: 7,
+    title: "تقرير منظمة العفو الدولية 2023 — أوضاع حقوق الإنسان",
+    type: "report", typeLabel: "تقرير منظمة دولية",
+    meta: "Amnesty International | 2023 | التقرير السنوي",
+    detail: "تقرير سنوي يرصد أوضاع حقوق الإنسان في دول العالم، يعتمد على توثيق ميداني وشهادات موثقة.",
+    reliable: true,
+    explanation: "✅ منظمة العفو الدولية من أكبر منظمات حقوق الإنسان المعتمدة، تقاريرها موثقة ومراجعة، لكن يجب مراعاة أن لديها توجهاً دعوياً."
+  },
+  {
+    id: 8,
+    title: "تغريدة من حساب موثق: إحصائية اقتصادية مزعومة",
+    type: "website", typeLabel: "منصة تواصل اجتماعي",
+    meta: "Twitter/X | @EconAnalyst | 2024",
+    detail: "تغريدة تدّعي أن 'نسبة البطالة في الدول النامية ارتفعت إلى 40%' دون ذكر المصدر الأصلي.",
+    reliable: false,
+    explanation: "❌ حتى الحسابات الموثقة على وسائل التواصل لا تُعدّ مصادر أكاديمية. الإحصائية غير موثقة بمرجع أصلي."
+  },
+  {
+    id: 9,
+    title: "الكتاب المقدس للإحصاء الاجتماعي: Social Research Methods — Bryman",
+    type: "book", typeLabel: "مرجع أكاديمي",
+    meta: "Oxford University Press | الطبعة الخامسة 2016",
+    detail: "مرجع أكاديمي معتمد في مناهج علم الاجتماع والبحث الاجتماعي، صادر عن أعرق دور النشر الأكاديمية.",
+    reliable: true,
+    explanation: "✅ كتاب أكاديمي متخصص من ناشر مرموق، يُستخدم كمرجع تدريسي في الجامعات العالمية."
+  },
+  {
+    id: 10,
+    title: "وثيقة الدستور الأمريكي (1787) — الأصل الموثق",
+    type: "document", typeLabel: "وثيقة تاريخية",
+    meta: "National Archives, Washington D.C. | 1787",
+    detail: "النص الأصلي للدستور الأمريكي المحفوظ في الأرشيف الوطني، مُتاح رقمياً عبر الموقع الرسمي للأرشيف.",
+    reliable: true,
+    explanation: "✅ الوثائق التاريخية الأصلية المحفوظة في الأرشيفات الرسمية تُعدّ مصادر أولية من أعلى مستويات الموثوقية."
+  },
+  {
+    id: 11,
+    title: "مقالة: هذا ما تفعله الحكومة ولا تريدك أن تعرفه!",
+    type: "website", typeLabel: "موقع مثير للجدل",
+    meta: "conspiracy-truth.net | 2023 | مجهول المؤلف",
+    detail: "مقالة بعنوان تحريضي تدّعي الكشف عن 'حقائق مخفية' دون ذكر أي مراجع أو مصادر.",
+    reliable: false,
+    explanation: "❌ العناوين التحريضية، غياب الكاتب والمراجع، والموقع غير المعروف كلها علامات على مصدر غير موثوق."
+  },
+  {
+    id: 12,
+    title: "مقال محكّم: Climate Change and Refugee Flows — Nature Climate Change",
+    type: "journal", typeLabel: "مجلة علمية محكمة",
+    meta: "Nature Climate Change | 2022 | DOI: 10.1038/s41558-022",
+    detail: "دراسة علمية نشرتها مجلة Nature المحكمة، خضعت لمراجعة الأقران، تتناول العلاقة بين التغير المناخي والهجرة.",
+    reliable: true,
+    explanation: "✅ المجلات العلمية المحكمة (Peer-reviewed) من أرفع مصادر المعلومات الأكاديمية، حيث تخضع كل ورقة لمراجعة متخصصين مستقلين."
+  },
+  {
+    id: 13,
+    title: "تقرير البنك الدولي: Global Economic Prospects 2024",
+    type: "report", typeLabel: "تقرير مؤسسة دولية",
+    meta: "World Bank | 2024 | واشنطن",
+    detail: "تقرير اقتصادي سنوي يصدر عن البنك الدولي يرصد التوقعات الاقتصادية العالمية بمنهجية إحصائية دقيقة.",
+    reliable: true,
+    explanation: "✅ تقارير البنك الدولي من أكثر المصادر الاقتصادية موثوقية عالمياً، تعتمد على بيانات من دول العالم."
+  },
+  {
+    id: 14,
+    title: "رواية: 1984 — جورج أورويل",
+    type: "book", typeLabel: "رواية أدبية",
+    meta: "Secker & Warburg | 1949 | جورج أورويل",
+    detail: "رواية ديستوبية خيالية تتناول موضوعات السلطة والرقابة، تُستخدم كثيراً في النقاشات السياسية.",
+    reliable: false,
+    explanation: "❌ الروايات الأدبية مصادر إبداعية خيالية وليست مصادر أكاديمية للبحث. يمكن الاستشهاد بها كأمثلة ثقافية لا كحقائق."
+  },
+  {
+    id: 15,
+    title: "إحصاءات منظمة العمل الدولية: World Employment and Social Outlook 2023",
+    type: "report", typeLabel: "إحصاءات دولية",
+    meta: "ILO — International Labour Organization | 2023",
+    detail: "إحصاءات سنوية شاملة حول سوق العمل العالمي صادرة عن منظمة العمل الدولية التابعة للأمم المتحدة.",
+    reliable: true,
+    explanation: "✅ إحصاءات منظمة العمل الدولية من أكثر المصادر اعتماداً في الدراسات الاقتصادية والاجتماعية."
+  },
+  {
+    id: 16,
+    title: "كتاب: The Wealth of Nations — Adam Smith",
+    type: "book", typeLabel: "كتاب كلاسيكي",
+    meta: "W. Strahan & T. Cadell | 1776 | الطبعة الأصلية",
+    detail: "أحد أهم الكتب في تاريخ الاقتصاد، وضع فيه آدم سميث أسس الاقتصاد الحر. يُستخدم مرجعاً تاريخياً.",
+    reliable: true,
+    explanation: "✅ نص كلاسيكي أكاديمي بالغ الأهمية في تاريخ الفكر الاقتصادي، موثق ومعتمد أكاديمياً على مدى قرنين."
+  },
+  {
+    id: 17,
+    title: "موقع بي بي سي عربي — تقرير إخباري عن الانتخابات",
+    type: "website", typeLabel: "وسيلة إعلام معتمدة",
+    meta: "BBC Arabic | 2024 | بصحفيين موثوقين",
+    detail: "تقرير صحفي منشور على موقع بي بي سي العربي من مراسلين ميدانيين، يحمل توقيعات الصحفيين وتواريخ النشر.",
+    reliable: true,
+    explanation: "✅ وسائل الإعلام الكبرى والموثوقة كبي بي سي تُعدّ مصادر مقبولة للأخبار الجارية، مع ضرورة التحقق من التحيزات المحتملة."
+  },
+  {
+    id: 18,
+    title: "مخطوطة تاريخية: وثيقة بالفور 1917 — الأرشيف البريطاني",
+    type: "archive", typeLabel: "أرشيف تاريخي",
+    meta: "The National Archives, UK | 1917 | FO 371/3083",
+    detail: "النص الأصلي لوعد بالفور المحفوظ في الأرشيف الوطني البريطاني، متاح رقمياً للباحثين.",
+    reliable: true,
+    explanation: "✅ الوثائق الأرشيفية الأصلية هي أعلى درجات المصادر الأولية، وتُعدّ من أكثر المراجع موثوقية في البحث التاريخي."
+  },
+  {
+    id: 19,
+    title: "فيديو يوتيوب: شرح نظرية المؤامرة في الأزمة الاقتصادية",
+    type: "website", typeLabel: "فيديو على يوتيوب",
+    meta: "YouTube | قناة غير معروفة | 2023 | 500K مشاهدة",
+    detail: "فيديو يدّعي كشف 'أسرار الاقتصاد العالمي' المزعوم إخفاؤها، صاحبه غير معروف وليس له مؤهلات أكاديمية.",
+    reliable: false,
+    explanation: "❌ عدد المشاهدات لا يعني الموثوقية. الفيديو ترويجي لنظرية مؤامرة دون مراجع، وصاحبه غير معروف الهوية."
+  },
+  {
+    id: 20,
+    title: "مقالة مراجعة: Globalization and Inequality — Journal of International Economics",
+    type: "journal", typeLabel: "مجلة اقتصادية محكمة",
+    meta: "Journal of International Economics | 2021 | Volume 128",
+    detail: "مراجعة منهجية للأبحاث المنشورة حول العلاقة بين العولمة وعدم المساواة، محكمة من قبل خبراء مستقلين.",
+    reliable: true,
+    explanation: "✅ مجلة اقتصادية محكمة ذات سمعة أكاديمية راسخة. المراجعات المنهجية (Systematic Reviews) من أعلى درجات الأدلة العلمية."
+  },
+  {
+    id: 21,
+    title: "كتاب مدرسي: IB Diploma — History for the IB Diploma",
+    type: "book", typeLabel: "كتاب مدرسي IB",
+    meta: "Cambridge University Press | 2016 | معتمد من IBO",
+    detail: "كتاب مدرسي معتمد رسمياً من المنظمة الدولية للبكالوريا، يتبع المنهج الرسمي ويعتمد توثيقاً دقيقاً.",
+    reliable: true,
+    explanation: "✅ الكتب المدرسية المعتمدة من IBO صادرة عن دور نشر أكاديمية كبرى وخضعت لمراجعات تربوية متخصصة."
+  },
+  {
+    id: 22,
+    title: "صفحة فيسبوك: حقائق التاريخ العربي",
+    type: "website", typeLabel: "صفحة فيسبوك",
+    meta: "Facebook | صفحة غير رسمية | يُجهل مالكها",
+    detail: "صفحة تنشر معلومات عن التاريخ العربي دون ذكر المراجع أو التوثيق، ولها عدد كبير من المتابعين.",
+    reliable: false,
+    explanation: "❌ الصفحات غير الرسمية على وسائل التواصل لا تخضع لأي مراجعة أكاديمية وغالباً ما تحتوي على معلومات مضللة أو منقوصة."
+  },
+  {
+    id: 23,
+    title: "إحصاءات الأمم المتحدة: World Population Prospects 2024",
+    type: "report", typeLabel: "إحصاءات أممية",
+    meta: "UN Department of Economic and Social Affairs | 2024",
+    detail: "التقرير السكاني الأشمل في العالم يصدره قسم الشؤون الاقتصادية بالأمم المتحدة كل عامين.",
+    reliable: true,
+    explanation: "✅ إحصاءات الأمم المتحدة السكانية من أكثر المصادر الديموغرافية موثوقية واستخداماً في الأبحاث الأكاديمية."
+  },
+  {
+    id: 24,
+    title: "مقالة موقع إخباري مجهول: الحقيقة المخفية عن اللقاحات",
+    type: "website", typeLabel: "موقع إخباري مزيف",
+    meta: "fakenews99.info | 2023 | مجهول المصدر",
+    detail: "مقالة تُشكك في اللقاحات استناداً إلى 'دراسة' مجهولة، على موقع ذي تاريخ من نشر معلومات مضللة.",
+    reliable: false,
+    explanation: "❌ موقع غير موثوق بتاريخ من المعلومات المضللة. الادعاءات الطبية غير مدعومة بمراجع علمية محكمة."
+  },
+  {
+    id: 25,
+    title: "مذكرات: الأمير ميكافيللي — The Prince, Machiavelli (1513)",
+    type: "archive", typeLabel: "نص تاريخي كلاسيكي",
+    meta: "نيكولو ميكافيللي | 1513 | من مصادر النظرية السياسية",
+    detail: "نص فلسفي سياسي كلاسيكي عمره أكثر من خمسة قرون، يُعدّ مرجعاً أساسياً في الفلسفة السياسية.",
+    reliable: true,
+    explanation: "✅ النصوص الفلسفية والسياسية الكلاسيكية تُعدّ مصادر أولية بالغة الأهمية في دراسة تطور الفكر السياسي."
+  },
+  {
+    id: 26,
+    title: "ورقة بحثية: AI and Labor Markets — Brookings Institution",
+    type: "report", typeLabel: "مركز بحثي متخصص",
+    meta: "Brookings Institution | 2023 | واشنطن",
+    detail: "ورقة بحثية من مركز بروكينغز للأبحاث تتناول تأثير الذكاء الاصطناعي على سوق العمل بمنهجية واضحة.",
+    reliable: true,
+    explanation: "✅ مراكز الأبحاث المعتمدة كبروكينغز تُصدر أبحاثاً موثقة، لكن يجب مراعاة توجهاتها الأيديولوجية المحتملة."
+  },
+  {
+    id: 27,
+    title: "كتاب: Sapiens: A Brief History of Humankind — Yuval Noah Harari",
+    type: "book", typeLabel: "كتاب شعبي أكاديمي",
+    meta: "Harper | 2015 | يوفال نوح هراري",
+    detail: "كتاب شعبي يستعرض تاريخ الإنسانية، يجمع بين الأكاديمية والسهولة، مع توثيق المصادر.",
+    reliable: true,
+    explanation: "✅ كتاب موثق من مؤرخ أكاديمي معروف. يُقبل كمرجع داعم لكن يجب الإشارة إلى أن بعض استنتاجاته مثار جدل أكاديمي."
+  },
+  {
+    id: 28,
+    title: "وسيلة دعاية حكومية: كتيب ترويجي من الحرب الباردة (1955)",
+    type: "document", typeLabel: "وثيقة دعائية تاريخية",
+    meta: "US Information Agency | 1955 | وثيقة مؤرشفة",
+    detail: "كتيب دعائي أصدرته الحكومة الأمريكية خلال الحرب الباردة، مُتاح في الأرشيف الوطني الأمريكي.",
+    reliable: true,
+    explanation: "✅ الوثائق الدعائية التاريخية مصادر أولية قيّمة لدراسة الأيديولوجيات والسياسات التاريخية، مع ضرورة الإشارة إلى طبيعتها الدعائية."
+  },
+  {
+    id: 29,
+    title: "تطبيق ذكاء اصطناعي: ChatGPT — معلومة اقتصادية",
+    type: "website", typeLabel: "نموذج ذكاء اصطناعي",
+    meta: "OpenAI | ChatGPT-4 | 2024",
+    detail: "إجابة أدلى بها نموذج ChatGPT حول إحصائيات الفقر العالمي، دون ذكر المصدر الأصلي للبيانات.",
+    reliable: false,
+    explanation: "❌ نماذج الذكاء الاصطناعي ليست مصادر أكاديمية؛ قد تُنتج معلومات خاطئة (Hallucination) وتفتقر إلى قدرة التحقق المستقل."
+  },
+  {
+    id: 30,
+    title: "مجلة The Economist — تحليل اقتصادي أسبوعي",
+    type: "journal", typeLabel: "مجلة اقتصادية مرموقة",
+    meta: "The Economist | أسبوعية | لندن | 1843",
+    detail: "مجلة اقتصادية بريطانية أسبوعية ذات سمعة عالمية، تعتمد على تحليل اقتصادي دقيق من محررين متخصصين.",
+    reliable: true,
+    explanation: "✅ The Economist مجلة ذات سمعة عالية في التحليل الاقتصادي. مقبولة كمرجع صحفي متخصص مع ملاحظة توجهها الليبرالي."
+  }
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+const TEACHER_PASS = "ibteacher2025";
+const STORAGE_KEY  = "ib_source_results_v2";
+
+let currentStudent = { name: "", grade: "" };
+let answers = {}; // { sourceId: 'reliable' | 'unreliable' }
+let answeredCount = 0;
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  updateHeaderNav(id);
+}
+
+function updateHeaderNav(screenId) {
+  const nav = document.getElementById('headerNav');
+  if (screenId === 'screen-teacher') {
+    nav.innerHTML = `<button onclick="showScreen('screen-login')" class="active">← خروج من اللوحة</button>`;
+  } else if (screenId === 'screen-quiz') {
+    nav.innerHTML = '';
+  } else {
+    nav.innerHTML = '';
+  }
+}
+
+function showTeacherLogin() {
+  document.getElementById('teacherPassword').value = '';
+  document.getElementById('loginError').classList.remove('show');
+  showScreen('screen-teacher-login');
+}
+
+function teacherLogin() {
+  const pw = document.getElementById('teacherPassword').value;
+  if (pw === TEACHER_PASS) {
+    showScreen('screen-teacher');
+    renderDashboard();
+  } else {
+    document.getElementById('loginError').classList.add('show');
+  }
+}
+
+// ══════════════════════════════════════════════
+// QUIZ
+// ══════════════════════════════════════════════
+function startQuiz() {
+  const name  = document.getElementById('studentName').value.trim();
+  const grade = document.getElementById('studentGrade').value;
+  if (!name)  { showToast('⚠️ الرجاء إدخال الاسم'); return; }
+  if (!grade) { showToast('⚠️ الرجاء اختيار الصف'); return; }
+
+  currentStudent = { name, grade };
+  answers = {};
+  answeredCount = 0;
+
+  document.getElementById('quizStudentName').textContent = name;
+  document.getElementById('quizStudentGrade').textContent = grade;
+  updateProgress();
+  renderSources();
+  showScreen('screen-quiz');
+}
+
+function renderSources() {
+  const container = document.getElementById('sourcesContainer');
+  container.innerHTML = '';
+  SOURCES.forEach((src, idx) => {
+    const typeClass = {
+      website: 'tag-website', book: 'tag-book', journal: 'tag-journal',
+      document: 'tag-document', thesis: 'tag-thesis', report: 'tag-report', archive: 'tag-archive'
+    }[src.type] || 'tag-report';
+
+    container.innerHTML += `
+      <div class="source-card" id="card-${src.id}">
+        <div class="source-card-head">
+          <div class="source-num">${String(idx+1).padStart(2,'0')}</div>
+          <div>
+            <span class="source-type-tag ${typeClass}">${src.typeLabel}</span>
+          </div>
+        </div>
+        <div class="source-card-body">
+          <div class="source-title">${src.title}</div>
+          <div class="source-meta">📋 ${src.meta}</div>
+          <div class="source-detail">${src.detail}</div>
+          <div class="classify-btns">
+            <button class="btn-classify reliable" id="btn-r-${src.id}" onclick="classify(${src.id}, 'reliable')">
+              ✅ مصدر موثوق
+            </button>
+            <button class="btn-classify unreliable" id="btn-u-${src.id}" onclick="classify(${src.id}, 'unreliable')">
+              ❌ غير موثوق
+            </button>
+          </div>
+          <div class="answer-feedback" id="fb-${src.id}"></div>
+        </div>
+      </div>`;
+  });
+}
+
+function classify(id, choice) {
+  if (answers[id] !== undefined) return;
+
+  const src = SOURCES.find(s => s.id === id);
+  const isCorrect = (choice === 'reliable') === src.reliable;
+  answers[id] = choice;
+  answeredCount++;
+
+  // Update buttons
+  const btnR = document.getElementById(`btn-r-${id}`);
+  const btnU = document.getElementById(`btn-u-${id}`);
+  btnR.disabled = true;
+  btnU.disabled = true;
+  if (choice === 'reliable') btnR.classList.add('selected');
+  else btnU.classList.add('selected');
+
+  // Card border
+  const card = document.getElementById(`card-${id}`);
+  card.classList.add(isCorrect ? 'answered-correct' : 'answered-wrong');
+
+  // Feedback
+  const fb = document.getElementById(`fb-${id}`);
+  fb.textContent = src.explanation;
+  fb.className = `answer-feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+
+  updateProgress();
+
+  if (answeredCount === SOURCES.length) {
+    document.getElementById('submitBtn').style.display = 'inline-block';
+    setTimeout(() => {
+      document.getElementById('submitBtn').scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((answeredCount / SOURCES.length) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressCount').textContent = `${answeredCount} / ${SOURCES.length}`;
+}
+
+// ══════════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════════
+function submitQuiz() {
+  let correct = 0;
+  SOURCES.forEach(src => {
+    const chose = answers[src.id];
+    if ((chose === 'reliable') === src.reliable) correct++;
+  });
+  const total   = SOURCES.length;
+  const wrong   = total - correct;
+  const pct     = Math.round((correct / total) * 100);
+
+  // Save result
+  const record = {
+    name:      currentStudent.name,
+    grade:     currentStudent.grade,
+    correct,
+    wrong,
+    total,
+    percent:   pct,
+    timestamp: new Date().toLocaleString('ar-EG'),
+    answers:   { ...answers }
+  };
+  saveResult(record);
+
+  // Show results screen
+  showResultsScreen(record);
+}
+
+function showResultsScreen(r) {
+  document.getElementById('resultsName').textContent = `أحسنت، ${r.name}!`;
+  document.getElementById('resultsGrade').textContent = r.grade;
+  document.getElementById('resCorrect').textContent = r.correct;
+  document.getElementById('resWrong').textContent = r.wrong;
+  document.getElementById('scorePercent').textContent = r.percent + '%';
+
+  // Animated conic ring
+  const ring = document.getElementById('scoreRing');
+  ring.style.background = `conic-gradient(var(--teal) ${r.percent}%, var(--cream) 0%)`;
+
+  const msg   = document.getElementById('resultMsg');
+  if (r.percent >= 80) {
+    msg.textContent = '🏆 ممتاز! لديك مهارة عالية في تقييم مصداقية المصادر.';
+    msg.className = 'result-msg excellent';
+  } else if (r.percent >= 60) {
+    msg.textContent = '👍 جيد! يمكنك تعزيز مهاراتك في تمييز المصادر الموثوقة.';
+    msg.className = 'result-msg good';
+  } else {
+    msg.textContent = '📖 تحتاج إلى مراجعة معايير تقييم موثوقية المصادر الأكاديمية.';
+    msg.className = 'result-msg needs-work';
+  }
+
+  showScreen('screen-results');
+}
+
+// ══════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════
+function getResults() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; }
+}
+function saveResult(record) {
+  const all = getResults();
+  all.push(record);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+}
+function clearAllData() {
+  if (confirm('هل أنت متأكد من حذف جميع بيانات الطلاب؟')) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderDashboard();
+    showToast('✅ تم حذف جميع البيانات');
+  }
+}
+
+// ══════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════
+function renderDashboard() {
+  const results = getResults();
+
+  // Summary
+  document.getElementById('sumStudents').textContent = results.length;
+  if (results.length > 0) {
+    const avg  = Math.round(results.reduce((a,r) => a + r.percent, 0) / results.length);
+    const high = Math.max(...results.map(r => r.percent));
+    const low  = Math.min(...results.map(r => r.percent));
+    document.getElementById('sumAvg').textContent  = avg + '%';
+    document.getElementById('sumHigh').textContent = high + '%';
+    document.getElementById('sumLow').textContent  = low + '%';
+  } else {
+    ['sumAvg','sumHigh','sumLow'].forEach(id => document.getElementById(id).textContent = '—');
+  }
+
+  renderTable();
+}
+
+function renderTable() {
+  const results = getResults();
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const grade   = document.getElementById('gradeFilter').value;
+
+  const filtered = results.filter(r =>
+    (!search || r.name.toLowerCase().includes(search)) &&
+    (!grade  || r.grade === grade)
+  );
+
+  const container = document.getElementById('tableContainer');
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>لا توجد نتائج بعد. انتظر حتى يؤدي الطلاب التدريب.</p>
+      </div>`;
+    return;
+  }
+
+  let rows = '';
+  filtered.slice().reverse().forEach((r, i) => {
+    const gc = r.percent >= 80 ? 'grade-a' : r.percent >= 60 ? 'grade-b' : 'grade-c';
+    rows += `<tr>
+      <td>${filtered.length - i}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.grade}</td>
+      <td><span class="grade-badge ${gc}">${r.percent}%</span></td>
+      <td style="color:var(--green); font-weight:700;">${r.correct}</td>
+      <td style="color:var(--red); font-weight:700;">${r.wrong}</td>
+      <td style="font-size:12px; color:var(--muted);">${r.timestamp}</td>
+    </tr>`;
+  });
+
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>اسم الطالب</th>
+          <th>الصف</th>
+          <th>النسبة</th>
+          <th>صحيح</th>
+          <th>خطأ</th>
+          <th>وقت الإرسال</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ══════════════════════════════════════════════
+// EXCEL EXPORT
+// ══════════════════════════════════════════════
+function exportExcel() {
+  const results = getResults();
+  if (results.length === 0) { showToast('⚠️ لا توجد بيانات للتصدير'); return; }
+
+  const wb = XLSX.utils.book_new();
+
+  // Sheet 1: Summary
+  const summaryData = [
+    ['تقرير أداء الطلاب — تصنيف المصادر IB Individuals & Societies'],
+    ['تاريخ التصدير', new Date().toLocaleString('ar-EG')],
+    ['إجمالي الطلاب', results.length],
+    ['متوسط النسبة', Math.round(results.reduce((a,r)=>a+r.percent,0)/results.length) + '%'],
+    [],
+    ['#', 'اسم الطالب', 'الصف', 'النسبة المئوية', 'إجابات صحيحة', 'إجابات خاطئة', 'الإجمالي', 'وقت الإرسال', 'التقدير']
+  ];
+
+  results.forEach((r, i) => {
+    const grade = r.percent >= 80 ? 'ممتاز' : r.percent >= 60 ? 'جيد' : 'يحتاج تحسين';
+    summaryData.push([i+1, r.name, r.grade, r.percent+'%', r.correct, r.wrong, r.total, r.timestamp, grade]);
+  });
+
+  const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+  ws1['!cols'] = [
+    {wch:5},{wch:25},{wch:30},{wch:15},{wch:15},{wch:15},{wch:10},{wch:25},{wch:15}
+  ];
+  XLSX.utils.book_append_sheet(wb, ws1, 'ملخص النتائج');
+
+  // Sheet 2: Detailed per-source answers
+  const detailHeader = ['اسم الطالب', 'الصف', ...SOURCES.map((s,i) => `${i+1}. ${s.title.substring(0,30)}...`)];
+  const detailData   = [detailHeader];
+  results.forEach(r => {
+    const row = [r.name, r.grade];
+    SOURCES.forEach(src => {
+      const chose = r.answers[src.id];
+      const correct = chose === undefined ? '—' : ((chose === 'reliable') === src.reliable ? '✓' : '✗');
+      row.push(correct);
+    });
+    detailData.push(row);
+  });
+
+  const ws2 = XLSX.utils.aoa_to_sheet(detailData);
+  XLSX.utils.book_append_sheet(wb, ws2, 'إجابات تفصيلية');
+
+  // Sheet 3: Source Answer Key
+  const keyData = [
+    ['مفتاح إجابات المصادر الـ30'],
+    ['#', 'عنوان المصدر', 'النوع', 'الإجابة الصحيحة', 'التفسير']
+  ];
+  SOURCES.forEach((s,i) => {
+    keyData.push([i+1, s.title, s.typeLabel, s.reliable ? 'موثوق' : 'غير موثوق', s.explanation.replace(/^[✅❌] /,'')]);
+  });
+  const ws3 = XLSX.utils.aoa_to_sheet(keyData);
+  ws3['!cols'] = [{wch:5},{wch:60},{wch:20},{wch:15},{wch:80}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'مفتاح الإجابات');
+
+  XLSX.writeFile(wb, `IB_Source_Classifier_${new Date().toISOString().split('T')[0]}.xlsx`);
+  showToast('✅ تم تصدير ملف Excel بنجاح');
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Init
+showScreen('screen-login');
+</script>
+</body>
+</html>
